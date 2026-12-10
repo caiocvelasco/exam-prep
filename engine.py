@@ -1,12 +1,8 @@
-"""Single-user local study engine. All timestamps are UTC epoch seconds."""
-import hashlib
+"""Isolated temporary visitor study engine. All timestamps are UTC epoch seconds."""
 import json
-import os
-import shutil
 import threading
 import time
 import uuid
-import zipfile
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import quote
 
@@ -14,21 +10,18 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parent
 SECTIONS = ("verbal","numerical","abstract","field","written")
+ORIGINS = ("official", "unofficial", "synthetic")
 OBJECTIVE_TYPES = ("mcq", "numeric")
 IMAGE_EXTENSIONS = frozenset((".png", ".jpg", ".jpeg", ".gif", ".webp"))
 PASSAGE_EXTENSIONS = frozenset((".txt",))
 LOCK = threading.RLock()
 
 class Store:
-    def __init__(self, home=None):
-        self.home = Path(home or os.getenv("EXAMPREP_DATA_DIR", str(Path.home()/".exam-prep")))
+    def __init__(self, home):
+        self.home = Path(home)
         self.home.mkdir(parents=True, exist_ok=True)
         self.path = self.home/"exam.duckdb"
-        self.backups = Path(os.getenv("EXAMPREP_BACKUP_DIR", str(self.home/"backups")))
         self.asset_root = ROOT/"assets"/"questions"
-        self.private_asset_root = ROOT/"data"/"private"/"assets"
-        self.asset_archive_digest = None
-        self._asset_archive_verified = False
         self.config = json.loads((ROOT/"config/exam.json").read_text(encoding="utf-8"))
         self.warning = ""
         with LOCK, duckdb.connect(str(self.path)) as c:
@@ -41,7 +34,6 @@ class Store:
             for q in items:
                 c.execute("INSERT INTO questions VALUES (?,?) ON CONFLICT DO NOTHING",[q["id"],json.dumps(q)])
             c.execute("COMMIT")
-        pass  # No persistent backups in the public demo.
 
     @classmethod
     def read_questions(cls, directory):
@@ -68,20 +60,12 @@ class Store:
             or "\0" in reference
         ):
             raise ValueError("Asset paths must be relative POSIX paths.")
-        private_prefix = "data/private/assets/"
         shared_prefix = "assets/questions/"
-        if reference.startswith(private_prefix):
-            root = ROOT/"data"/"private"/"assets"
-            mount = "/private-assets"
-            relative_reference = reference[len(private_prefix):]
-        else:
-            root = ROOT/"assets"/"questions"
-            mount = "/assets/questions"
-            relative_reference = (
-                reference[len(shared_prefix):]
-                if reference.startswith(shared_prefix)
-                else reference
-            )
+        if reference.startswith("data/private/"):
+            raise ValueError("Private assets are not supported.")
+        root = ROOT/"assets"/"questions"
+        mount = "/assets/questions"
+        relative_reference = reference[len(shared_prefix):] if reference.startswith(shared_prefix) else reference
         parts = relative_reference.split("/")
         posix_path = PurePosixPath(relative_reference)
         windows_path = PureWindowsPath(relative_reference)
@@ -127,7 +111,6 @@ class Store:
     def static_asset_directories(self):
         roots = {
             "/assets/questions": self.asset_root,
-            "/private-assets": self.private_asset_root,
         }
         result = {}
         project_root = ROOT.resolve()
@@ -161,6 +144,8 @@ class Store:
                 raise ValueError("Missing question field: "+key)
         if q["validated"] is not True or q["section"] not in SECTIONS or q["purpose"] not in ("foundational","exam-style") or q["type"] not in ("mcq","numeric","text"):
             raise ValueError("Invalid or unvalidated question: "+str(q["id"]))
+        if q["origin"] != "synthetic":
+            raise ValueError("Only synthetic questions are allowed in this demonstration.")
         if q["type"] == "mcq":
             options = q.get("options")
             if not isinstance(options, list) or not options:
@@ -235,7 +220,6 @@ class Store:
             for q in items:
                 c.execute("INSERT INTO questions VALUES (?,?) ON CONFLICT DO NOTHING",[q["id"],json.dumps(q)])
             c.execute("COMMIT")
-        pass  # No persistent backups in the public demo.
 
     def active(self):
         with LOCK, duckdb.connect(str(self.path)) as c:
@@ -245,13 +229,17 @@ class Store:
             return r[0]
         return None
 
-    def start(self, mode, section):
+    def start(self, mode, section, selection_policy="prioritize_unseen"):
         if mode not in ("learn","practice","mock") or section not in (*SECTIONS,"all"):
             raise ValueError("Invalid session selection.")
         if mode=="mock" and section=="all":
             raise ValueError("Select a single section for a timed mock.")
         if mode=="mock" and section not in self.config["sections"]:
             raise ValueError("Mock timing is not configured for this section.")
+        if mode=="mock" and selection_policy not in (
+            "prioritize_unseen", "unseen_only", "all"
+        ):
+            raise ValueError("Invalid simulation question selection policy.")
         with LOCK, duckdb.connect(str(self.path)) as c:
             now=time.time()
             c.execute("UPDATE sessions SET status='expired', finished=deadline WHERE status='active' AND deadline<=?",[now])
@@ -263,10 +251,38 @@ class Store:
             deadline=None
             if mode=="mock":
                 seen={r[0] for r in c.execute("SELECT DISTINCT question_id FROM attempts").fetchall()}
-                items=items  # Demonstration questions may be repeated.
                 cfg=self.config["sections"][section]
+                unseen_items=[q for q in items if q["id"] not in seen]
                 if len(items)<cfg["count"]:
-                    raise ValueError(f"Need {cfg['count']} exam-style questions; available: {len(items)}.")
+                    required_label = (
+                        "question" if cfg["count"] == 1 else "questions"
+                    )
+                    available_label = (
+                        "question" if len(items) == 1 else "questions"
+                    )
+                    available_verb = "is" if len(items) == 1 else "are"
+                    raise ValueError(
+                        f"A simulation requires {cfg['count']} "
+                        f"{required_label}, but "
+                        f"only {len(items)} total validated exam-style "
+                        f"{available_label} {available_verb} available "
+                        f"(short by {cfg['count']-len(items)})."
+                    )
+                if selection_policy=="unseen_only":
+                    if len(unseen_items)<cfg["count"]:
+                        required_label = (
+                            "question" if cfg["count"] == 1 else "questions"
+                        )
+                        raise ValueError(
+                            f"Unseen-only selection needs {cfg['count']} "
+                            f"{required_label}; "
+                            f"{len(unseen_items)} unseen of {len(items)} total "
+                            f"available (short by "
+                            f"{cfg['count']-len(unseen_items)})."
+                        )
+                    items=unseen_items
+                elif selection_policy=="prioritize_unseen":
+                    items=unseen_items+[q for q in items if q["id"] in seen]
                 items=items[:cfg["count"]]
                 deadline=now+cfg["minutes"]*60
             else:
@@ -275,8 +291,22 @@ class Store:
                 raise ValueError("No validated questions for this selection.")
             sid=str(uuid.uuid4())
             c.execute("INSERT INTO sessions VALUES (?,?,?,?,?,?,?,?)",[sid,mode,section,now,deadline,None,"active",json.dumps(items)])
-        pass  # No persistent backups in the public demo.
         return sid
+
+    def simulation_question_counts(self, section):
+        with LOCK, duckdb.connect(str(self.path)) as c:
+            row = c.execute(
+                """SELECT count(*),
+                          count(*) FILTER (WHERE a.question_id IS NULL)
+                   FROM questions q
+                   LEFT JOIN (
+                       SELECT DISTINCT question_id FROM attempts
+                   ) a ON a.question_id=q.id
+                   WHERE json_extract_string(q.payload,'$.purpose')='exam-style'
+                     AND json_extract_string(q.payload,'$.section')=?""",
+                [section],
+            ).fetchone()
+        return {"available": row[0], "unseen": row[1]}
 
     def session(self,sid):
         with LOCK, duckdb.connect(str(self.path)) as c:
@@ -299,15 +329,12 @@ class Store:
     def expire(self,sid):
         with LOCK, duckdb.connect(str(self.path)) as c:
             r=c.execute("UPDATE sessions SET status='expired', finished=deadline WHERE id=? AND status='active' AND deadline<=? RETURNING id",[sid,time.time()]).fetchone()
-        if r:
-            pass  # No persistent backups in the public demo.
         return bool(r)
 
     def finish(self,sid):
         self.expire(sid)
         with LOCK, duckdb.connect(str(self.path)) as c:
             c.execute("UPDATE sessions SET status='finished',finished=? WHERE id=? AND status='active'",[time.time(),sid])
-        pass  # No persistent backups in the public demo.
 
     def save(self,sid,qid,value,elapsed=None):
         if self.expire(sid):
@@ -335,13 +362,96 @@ class Store:
             if status!="active" or (deadline is not None and now>=deadline):
                 raise ValueError("Session is closed or expired.")
             c.execute("""INSERT INTO attempts VALUES (?,?,?,?,?,?) ON CONFLICT(session_id,question_id) DO UPDATE SET response=excluded.response,correct=excluded.correct,submitted=excluded.submitted,elapsed=excluded.elapsed""",[sid,qid,value,correct,now,elapsed])
-        pass  # No persistent backups in the public demo.
         return correct
 
     def metrics(self):
         with LOCK, duckdb.connect(str(self.path)) as c:
-            r=c.execute("SELECT count(*), avg(CAST(correct AS INTEGER)) FROM attempts").fetchone()
-        return {"attempts":r[0],"accuracy":r[1]}
+            r = c.execute(
+                """SELECT
+                    (SELECT count(*) FROM attempts),
+                    (SELECT count(*) FROM sessions WHERE mode IN ('learn','practice')),
+                    (SELECT count(*) FROM sessions
+                     WHERE mode='mock' AND status IN ('finished','expired'))"""
+            ).fetchone()
+        return {
+            "attempts": r[0],
+            "study_sessions": r[1],
+            "completed_simulations": r[2],
+        }
+
+    def question_bank_summary(self):
+        with LOCK, duckdb.connect(str(self.path)) as c:
+            total = c.execute("SELECT count(*) FROM questions").fetchone()[0]
+            origins = c.execute(
+                """SELECT COALESCE(
+                              NULLIF(json_extract_string(payload,'$.origin'),''),
+                              'Unknown'),
+                          count(*)
+                   FROM questions
+                   GROUP BY 1 ORDER BY 1"""
+            ).fetchall()
+            sections = c.execute(
+                """SELECT COALESCE(
+                              NULLIF(json_extract_string(payload,'$.section'),''),
+                              'Unknown'),
+                          count(*)
+                   FROM questions
+                   GROUP BY 1 ORDER BY 1"""
+            ).fetchall()
+        origin_counts = {origin: 0 for origin in ORIGINS}
+        for origin, count in origins:
+            if origin not in origin_counts:
+                raise ValueError(
+                    f"Unsupported question origin in database: {origin}"
+                )
+            origin_counts[origin] += count
+        return {
+            "total": total,
+            "by_origin": origin_counts,
+            "by_section": dict(sections),
+        }
+
+    def reset_performance_history(self):
+        with LOCK:
+            sid = self.active()
+            current = self.session(sid) if sid else None
+            if current and current["status"] == "active":
+                raise ValueError(
+                    "Finish the active session before resetting performance history."
+                )
+
+            try:
+                with duckdb.connect(str(self.path)) as c:
+                    c.execute("BEGIN")
+                    committed = False
+                    try:
+                        now = time.time()
+                        c.execute(
+                            """UPDATE sessions
+                               SET status='expired', finished=deadline
+                               WHERE status='active' AND deadline IS NOT NULL
+                                 AND deadline<=?""",
+                            [now],
+                        )
+                        if c.execute(
+                            "SELECT id FROM sessions WHERE status='active' LIMIT 1"
+                        ).fetchone():
+                            raise ValueError(
+                                "Finish the active session before resetting performance history."
+                            )
+                        c.execute("DELETE FROM attempts")
+                        c.execute("DELETE FROM sessions")
+                        c.execute("COMMIT")
+                        committed = True
+                    finally:
+                        if not committed:
+                            c.execute("ROLLBACK")
+            except duckdb.Error as exc:
+                raise RuntimeError(
+                    "Could not reset performance history; the database transaction failed."
+                ) from exc
+
+            return True
 
     def mock_score(self, sid):
         current = self.session(sid)
@@ -361,119 +471,67 @@ class Store:
 
     def by_section(self):
         with LOCK, duckdb.connect(str(self.path)) as c:
-            return c.execute("""SELECT json_extract_string(q.payload,'$.section'), count(*),avg(CAST(a.correct AS INTEGER)) FROM attempts a JOIN questions q ON a.question_id=q.id GROUP BY 1 ORDER BY 1""").fetchall()
+            return c.execute(
+                """SELECT json_extract_string(q.payload,'$.section'), count(*),
+                          avg(CAST(a.correct AS INTEGER))
+                   FROM attempts a
+                   JOIN questions q ON a.question_id=q.id
+                   JOIN sessions s ON a.session_id=s.id
+                   WHERE s.mode IN ('learn','practice')
+                   GROUP BY 1 ORDER BY 1"""
+            ).fetchall()
 
-    def _ensure_asset_archive(self):
-        if self.asset_archive_digest is None:
-            files = []
-            digest = hashlib.sha256()
-            asset_roots = (
-                (self.asset_root, Path("assets")/"questions"),
-                (self.private_asset_root, Path("data")/"private"/"assets"),
+    def simulation_results(self):
+        with LOCK, duckdb.connect(str(self.path)) as c:
+            sessions = c.execute(
+                """SELECT id, section, started, finished, status, items
+                   FROM sessions
+                   WHERE mode='mock' AND status IN ('finished','expired')
+                   ORDER BY finished DESC"""
+            ).fetchall()
+            correct_by_session = dict(
+                c.execute(
+                    """SELECT session_id, count(*) FILTER (WHERE correct IS TRUE)
+                       FROM attempts
+                       GROUP BY session_id"""
+                ).fetchall()
             )
-            for asset_root, archive_prefix in asset_roots:
-                if not asset_root.exists():
-                    continue
-                resolved_root = asset_root.resolve()
-                try:
-                    resolved_root.relative_to(ROOT.resolve())
-                except ValueError as exc:
-                    raise ValueError(
-                        f"Question asset directory escapes the project: {asset_root}"
-                    ) from exc
-                for path in sorted(asset_root.rglob("*")):
-                    if not path.is_file():
-                        continue
-                    try:
-                        path.resolve().relative_to(resolved_root)
-                    except (OSError, RuntimeError, ValueError) as exc:
-                        raise ValueError(
-                            f"Question asset escapes its directory: {path}"
-                        ) from exc
-                    relative = archive_prefix / path.relative_to(asset_root)
-                    digest.update(relative.as_posix().encode("utf-8"))
-                    digest.update(b"\0")
-                    with path.open("rb") as source:
-                        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-                            digest.update(chunk)
-                    files.append((path, relative))
-            self._asset_files = files
-            self.asset_archive_digest = digest.hexdigest()
 
-        archive_path = self.backups / (
-            f"question-assets-{self.asset_archive_digest}.zip"
-        )
-        if archive_path.exists() and self._asset_archive_verified:
-            return self.asset_archive_digest
-        if archive_path.exists():
-            try:
-                self._verify_asset_archive(archive_path)
-            except (OSError, RuntimeError, EOFError, zipfile.BadZipFile):
-                pass
-            else:
-                self._asset_archive_verified = True
-                return self.asset_archive_digest
+        results = []
+        for sid, section, started, finished, status, items_json in sessions:
+            items = json.loads(items_json)
+            total = sum(
+                question["type"] in OBJECTIVE_TYPES for question in items
+            )
+            correct = correct_by_session.get(sid, 0)
+            settings = self.config["sections"][section]
+            score_max = settings["score_max"]
+            score = correct / total * score_max if total else None
+            manual_assessment = (
+                settings.get("assessment") == "manual"
+                or any(question["type"] == "text" for question in items)
+            )
+            passed = (
+                score >= settings["pass_score"]
+                if score is not None
+                and settings.get("pass_score") is not None
+                and not manual_assessment
+                else None
+            )
+            results.append(
+                {
+                    "id": sid,
+                    "section": section,
+                    "started": started,
+                    "finished": finished,
+                    "status": status,
+                    "correct": correct,
+                    "total": total,
+                    "score": score,
+                    "score_max": score_max,
+                    "manual_assessment": manual_assessment,
+                    "passed": passed,
+                }
+            )
+        return results
 
-        temporary = archive_path.with_suffix(".tmp")
-        try:
-            with zipfile.ZipFile(
-                temporary, "w", compression=zipfile.ZIP_DEFLATED
-            ) as archive:
-                for path, relative in self._asset_files:
-                    archive.write(
-                        path, relative.as_posix()
-                    )
-            self._verify_asset_archive(temporary)
-            os.replace(temporary, archive_path)
-            self._asset_archive_verified = True
-        finally:
-            if temporary.exists():
-                temporary.unlink()
-        return self.asset_archive_digest
-
-    def _verify_asset_archive(self, path):
-        digest = hashlib.sha256()
-        with zipfile.ZipFile(path, "r") as archive:
-            for name in sorted(archive.namelist()):
-                digest.update(name.encode("utf-8"))
-                digest.update(b"\0")
-                with archive.open(name) as source:
-                    for chunk in iter(lambda: source.read(1024 * 1024), b""):
-                        digest.update(chunk)
-        if digest.hexdigest() != self.asset_archive_digest:
-            raise OSError("Question asset backup failed verification.")
-
-    def snapshot(self):
-        # Every committed change gets an independent checkpointed copy.
-        # Atomic rename prevents a partially written backup appearing valid.
-        with LOCK:
-            tmp=None
-            try:
-                self.backups.mkdir(parents=True,exist_ok=True)
-                asset_digest = self._ensure_asset_archive()
-                with duckdb.connect(str(self.path)) as c:
-                    c.execute("CHECKPOINT")
-                target=self.backups/(
-                    "epso-"
-                    + time.strftime("%Y%m%d-%H%M%S",time.gmtime())
-                    + "-"
-                    + uuid.uuid4().hex[:8]
-                    + "-"
-                    + asset_digest
-                    + ".duckdb"
-                )
-                tmp=target.with_suffix(".tmp")
-                shutil.copyfile(self.path,tmp)
-                with duckdb.connect(str(tmp),read_only=True) as check:
-                    check.execute("SELECT count(*) FROM sessions").fetchone()
-                os.replace(tmp,target)
-                self.warning=""
-            except Exception as exc:
-                self.warning="Backup failed: "+str(exc)
-                if tmp and tmp.exists():
-                    tmp.unlink(missing_ok=True)
-
-    def backup_status(self):
-        if self.warning:
-            return self.warning
-        return "Database snapshot and question assets saved locally. Verify off-device synchronization separately."

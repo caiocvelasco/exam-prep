@@ -1,0 +1,31 @@
+---
+title: "ExamPrep — Architecture"
+format: html
+---
+
+## Overview
+
+ExamPrep is an independent demonstration of an interactive assessment system. All exercises are synthetic and the short simulations are not official examination replicas.
+
+## Components
+
+```{mermaid}
+flowchart TD
+    A[Browser / Shiny UI] --> B[Visitor-specific server session]
+    B --> C[Temporary DuckDB]
+    D[Public synthetic JSONL] --> C
+    B --> E[Study feedback and simulation results]
+    B --> F[Session cleanup]
+```
+
+## Engineering decisions
+
+- Browser-side countdown updates only timer text; the server enforces the deadline.
+- Each visitor receives an isolated temporary database. No persistent backups or cross-session recovery are provided.
+- Study accuracy is distinct from simulation results; unanswered objective questions count in the simulation denominator.
+- Progress reset requires confirmation and is blocked during active sessions.
+- Written answers require manual review. Synthetic samples are not calibrated to official examination difficulty.
+
+## Validation
+
+Run the independent public regression suite with `python -m unittest discover -s tests -v`. Browser acceptance testing should cover countdown stability, navigation, scoring, reset and concurrent visitor isolation.

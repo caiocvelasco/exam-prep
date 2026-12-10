@@ -3,6 +3,7 @@ import re
 import json
 import tempfile
 from pathlib import Path
+from datetime import datetime
 
 from shiny import App, reactive, render, ui
 
@@ -19,15 +20,11 @@ section_names = {
     "field": "Field-related knowledge",
     "written": "Written communication",
 }
-
-SOURCE_REFERENCE_FIELDS = (
-    ("source_id", "Source ID"),
-    ("source_page", "Source page"),
-    ("source_question", "Source question"),
-    ("batch_id", "Batch"),
-    ("source_sha256", "Source SHA-256"),
-)
-
+origin_names = {
+    "official": "Official",
+    "unofficial": "Unofficial",
+    "synthetic": "Synthetic",
+}
 
 def option_content(option, value=None, asset_url=None):
     if isinstance(option, str):
@@ -64,36 +61,14 @@ def option_content(option, value=None, asset_url=None):
     return ui.div(*contents, class_="option-label")
 
 
-def question_provenance(question):
+def question_origin(question):
     origin = question.get("origin")
-    level = question.get("source_level") or question.get("level")
-    parts = []
-    if origin:
-        parts.append(str(origin).title().replace("Epso", "EPSO"))
-    if level:
-        parts.append(str(level).upper())
-    if not parts:
+    if not origin:
         return ui.TagList()
-
-    details = [
-        ui.tags.div(
-            ui.tags.dt(label),
-            ui.tags.dd(str(question[key])),
-            class_="source-reference-row",
-        )
-        for key, label in SOURCE_REFERENCE_FIELDS
-        if question.get(key) is not None
-    ]
-    children = [ui.p(" — ".join(parts), class_="question-origin")]
-    if details:
-        children.append(
-            ui.tags.details(
-                ui.tags.summary("Source reference"),
-                ui.tags.dl(*details, class_="source-reference-list"),
-                class_="source-reference",
-            )
-        )
-    return ui.div(*children, class_="question-provenance")
+    return ui.p(
+        origin_names.get(origin, str(origin).title()),
+        class_="question-origin",
+    )
 
 
 def question_context(question, asset_url, read_passage):
@@ -329,30 +304,10 @@ body {
   font-size: .9rem;
   margin: 0;
 }
-.source-reference {
-  color: var(--muted);
-  font-size: .85rem;
-  margin-top: .3rem;
-}
-.source-reference summary {
-  cursor: pointer;
-  width: fit-content;
-}
-.source-reference-list {
-  margin: .35rem 0 .6rem;
-}
-.source-reference-row {
-  display: grid;
-  gap: .25rem .75rem;
-  grid-template-columns: minmax(7rem, auto) minmax(0, 1fr);
-  margin: .15rem 0;
-}
-.source-reference-row dt {
-  font-weight: 600;
-}
-.source-reference-row dd {
-  margin: 0;
-  overflow-wrap: anywhere;
+.session-conflict > strong {
+  display: block;
+  font-size: 1.05rem;
+  margin-bottom: .35rem;
 }
 .question-figure {
   margin: 1rem 0;
@@ -460,10 +415,64 @@ body {
   .navbar { padding-left: .75rem; padding-right: .75rem; }
   .card-body { padding: 1rem; }
   .question-passage { padding: .85rem 1rem; }
-  .source-reference-row { grid-template-columns: 1fr; gap: 0; }
   .question-table { min-width: 36rem; }
   .option-image { max-height: 11rem; }
 }
+"""
+
+countdown_script = """
+(() => {
+  let interval = null;
+  let countdown = null;
+
+  function stop() {
+    if (interval !== null) {
+      window.clearInterval(interval);
+      interval = null;
+    }
+    countdown = null;
+  }
+
+  function renderCountdown() {
+    if (!countdown || !countdown.isConnected) {
+      stop();
+      return;
+    }
+    const deadline = Number(countdown.dataset.deadline);
+    if (!Number.isFinite(deadline)) {
+      stop();
+      return;
+    }
+    const remaining = Math.max(0, Math.floor(deadline - Date.now() / 1000));
+    const minutes = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const seconds = String(remaining % 60).padStart(2, "0");
+    countdown.textContent = `${minutes}:${seconds} remaining`;
+  }
+
+  function syncCountdown() {
+    const next = document.querySelector("#sim_countdown [data-deadline]");
+    if (!next) {
+      stop();
+      return;
+    }
+    countdown = next;
+    renderCountdown();
+    if (interval === null) {
+      interval = window.setInterval(renderCountdown, 1000);
+    }
+  }
+
+  function initialize() {
+    const output = document.getElementById("sim_countdown");
+    if (!output) {
+      return;
+    }
+    new MutationObserver(syncCountdown).observe(output, {childList: true});
+    syncCountdown();
+  }
+
+  document.addEventListener("DOMContentLoaded", initialize, {once: true});
+})();
 """
 
 app_ui = ui.page_navbar(
@@ -499,7 +508,7 @@ app_ui = ui.page_navbar(
                         "study_start", "Start studying", class_="btn-primary"
                     ),
                     ui.p(
-                        "Your progress is private to this session and resets when you leave.",
+                        "Progress is isolated to this session and resets when you leave.",
                         class_="form-text",
                     ),
                     fill=False,
@@ -535,19 +544,32 @@ app_ui = ui.page_navbar(
                         "Exam section",
                         simulation_sections,
                     ),
+                    ui.input_select(
+                        "sim_policy",
+                        "Question selection",
+                        {
+                            "prioritize_unseen": (
+                                "Prioritize unseen, reuse answered if needed"
+                            ),
+                            "unseen_only": "Unseen only",
+                            "all": "All questions",
+                        },
+                        selected="prioritize_unseen",
+                    ),
+                    ui.output_ui("sim_availability"),
                     ui.input_action_button(
                         "sim_start", "Start simulation", class_="btn-primary"
                     ),
                     ui.p(
-                        "Only configured sections are offered. Each simulation "
-                        "uses original demonstration questions.",
+                        "Simulation question counts and time limits follow the "
+                        "configured exam section.",
                         class_="form-text",
                     ),
                     fill=False,
                 ),
                 ui.card(
                     ui.card_header("Simulation"),
-                    ui.output_ui("sim_status"),
+                    ui.output_ui("sim_countdown"),
                     ui.output_ui("sim_session"),
                     ui.output_ui("sim_feedback"),
                     fill=False,
@@ -571,24 +593,63 @@ app_ui = ui.page_navbar(
         ),
     ),
     ui.nav_panel(
+        "Settings",
+        ui.div(
+            ui.div(
+                ui.p("SESSION SETTINGS", class_="eyebrow"),
+                ui.h1("Question bank and performance history."),
+                ui.p(
+                    "Review the loaded question bank or reset saved study and "
+                    "simulation history."
+                ),
+                class_="page-heading",
+            ),
+            ui.output_ui("settings_content"),
+            ui.card(
+                ui.card_header("Reset performance history"),
+                ui.p(
+                    "This removes saved answers and all sessions. Questions, "
+                    "metadata, and question assets are preserved."
+                ),
+                ui.input_action_button(
+                    "settings_reset",
+                    "Reset performance history",
+                    class_="btn-outline-danger",
+                ),
+                ui.output_ui("settings_feedback"),
+                fill=False,
+            ),
+            class_="page-shell",
+        ),
+    ),
+    ui.nav_panel(
         "About",
         ui.div(
             ui.h1("Practice. Simulate. Improve."),
-            ui.p("ExamPrep is an interactive portfolio demonstration with original sample questions, not an official exam preparation service."),
-            ui.p("Study at your own pace or take a timed section. Your progress is temporary and isolated from other visitors."),
+            ui.p("ExamPrep is an independent portfolio demonstration with synthetic practice questions, not an official examination service."),
+            ui.p("Short simulations demonstrate the exam experience; results are temporary and private to your browser session."),
+            ui.p("Foundation and exam-style records reuse the same demonstration exercises. Unseen status is tracked by question record within your session."),
+            ui.tags.a("Source code and documentation", href="https://github.com/caiocvelasco/exam-prep", target="_blank", rel="noopener noreferrer"),
             class_="page-shell",
         ),
     ),
     title=ui.span("ExamPrep"),
     id="main_navigation",
-    header=ui.tags.style(app_css),
+    header=ui.TagList(
+        ui.tags.style(app_css),
+        ui.tags.script(countdown_script),
+    ),
     window_title="ExamPrep",
 )
 
 
 def server(input, _output, _session):
-    workspace = tempfile.TemporaryDirectory(prefix="examprep-")
-    store = Store(home=workspace.name)
+    workspace = tempfile.TemporaryDirectory(prefix='examprep-')
+    try:
+        store = Store(home=workspace.name)
+    except Exception:
+        workspace.cleanup()
+        raise
     _session.on_ended(workspace.cleanup)
     revision = reactive.Value(0)
     feedback = reactive.Value("")
@@ -598,23 +659,140 @@ def server(input, _output, _session):
     def refresh():
         revision.set(revision.get() + 1)
 
+    def answer_input_id(current, simulated):
+        prefix = "sim" if simulated else "study"
+        return f"{prefix}_answer_{current['id'].replace('-', '')}_{position.get()}"
+
     @reactive.calc
     def current_session():
         revision.get()
         sid = session_id.get()
         return store.session(sid) if sid else None
 
+    def active_session_conflict(requested_mode, fallback):
+        sid = store.active()
+        current = store.session(sid) if sid else None
+        if not current or current["status"] != "active":
+            return fallback
+
+        section = section_names.get(current["section"], current["section"])
+        if current["mode"] == "mock":
+            target = (
+                "another simulation"
+                if requested_mode == "mock"
+                else "a Study session"
+            )
+            return ui.div(
+                ui.strong("You have an active Simulation."),
+                ui.p(
+                    "Your ",
+                    section,
+                    " simulation is still running. Return to the ",
+                    ui.strong("Simulate"),
+                    " tab and click ",
+                    ui.strong("Submit simulation"),
+                    " before starting ",
+                    target,
+                    ".",
+                ),
+                ui.p(ui.strong("Your examination countdown continues to run.")),
+                class_="feedback session-conflict",
+            )
+
+        study_type = {
+            "learn": "Foundations",
+            "practice": "Exam-style practice",
+        }.get(current["mode"], "Study")
+        target = (
+            "a simulation"
+            if requested_mode == "mock"
+            else "another Study session"
+        )
+        session_description = (
+            f"study session across all sections ({study_type})"
+            if current["section"] == "all"
+            else f"{section} study session ({study_type})"
+        )
+        return ui.div(
+            ui.strong("You have an active Study session."),
+            ui.p(
+                "Your ",
+                session_description,
+                " is still open. Return to the ",
+                ui.strong("Study"),
+                " tab and click ",
+                ui.strong("Finish session"),
+                " before starting ",
+                target,
+                ".",
+            ),
+            class_="feedback session-conflict",
+        )
+
+    def set_start_error(exc, requested_mode):
+        message = str(exc)
+        if message == "Finish the current session before starting another.":
+            feedback.set(active_session_conflict(requested_mode, message))
+        else:
+            feedback.set(message)
+
+    @reactive.effect
+    @reactive.event(input.settings_reset)
+    def show_reset_confirmation():
+        feedback.set("")
+        ui.modal_show(
+            ui.modal(
+                ui.p(
+                    "All saved answers and study and simulation sessions will be "
+                    "deleted from this database."
+                ),
+                ui.p(
+                    "Only your temporary session history will be deleted. "
+                    "Questions and assets will be preserved."
+                ),
+                title="Reset performance history?",
+                footer=ui.TagList(
+                    ui.modal_button("Cancel"),
+                    ui.input_action_button(
+                        "settings_reset_confirm",
+                        "Reset performance history",
+                        class_="btn-danger",
+                    ),
+                ),
+                easy_close=False,
+            )
+        )
+
+    @reactive.effect
+    @reactive.event(input.settings_reset_confirm)
+    def reset_performance_history():
+        try:
+            store.reset_performance_history()
+        except ValueError as exc:
+            feedback.set(str(exc))
+            ui.modal_remove()
+            return
+        except (OSError, RuntimeError) as exc:
+            feedback.set(f"Reset failed: {exc}")
+            ui.modal_remove()
+            return
+
+        session_id.set(None)
+        position.set(0)
+        refresh()
+        feedback.set("Your performance history was reset. The question bank is unchanged.")
+        ui.modal_remove()
+
     @reactive.effect
     def expire_simulation():
-        reactive.invalidate_later(1)
-        sid = session_id.get()
-        current = store.session(sid) if sid else None
+        current = current_session()
         if not (
             current
             and current["mode"] == "mock"
             and current["status"] == "active"
         ):
             return
+        reactive.invalidate_later(1)
         remaining = store.remaining(current["id"])
         if remaining is not None and remaining <= 1:
             save_current_answer(simulated=True, refresh_view=False)
@@ -633,7 +811,7 @@ def server(input, _output, _session):
         try:
             sid = store.start(input.study_mode(), input.study_section())
         except ValueError as exc:
-            feedback.set(str(exc))
+            set_start_error(exc, "study")
             return
         session_id.set(sid)
         position.set(0)
@@ -645,9 +823,11 @@ def server(input, _output, _session):
     def start_simulation():
         feedback.set("")
         try:
-            sid = store.start("mock", input.sim_section())
+            sid = store.start(
+                "mock", input.sim_section(), input.sim_policy()
+            )
         except ValueError as exc:
-            feedback.set(str(exc))
+            set_start_error(exc, "mock")
             return
         session_id.set(sid)
         position.set(0)
@@ -662,8 +842,8 @@ def server(input, _output, _session):
             return False
         question = current["items"][position.get()]
         saved = store.response(current["id"], question["id"])
-        answer_input_id = "sim_answer" if simulated else "study_answer"
-        value = getattr(input, answer_input_id)()
+        answer_id = answer_input_id(current, simulated)
+        value = getattr(input, answer_id)()
         if value is None or not str(value).strip():
             if require_response and not saved:
                 feedback.set("Select or enter a response before saving.")
@@ -708,11 +888,6 @@ def server(input, _output, _session):
         save_current_answer(simulated=False, require_response=True)
 
     @reactive.effect
-    @reactive.event(input.sim_submit)
-    def submit_simulation_answer():
-        save_current_answer(simulated=True, require_response=True)
-
-    @reactive.effect
     @reactive.event(input.study_previous)
     def previous_study_question():
         if not save_current_answer(simulated=False, refresh_view=False):
@@ -744,9 +919,24 @@ def server(input, _output, _session):
     def next_simulation_question():
         current = current_session()
         if current and save_current_answer(simulated=True, refresh_view=False):
-            position.set(min(position.get() + 1, len(current["items"]) - 1))
+            if position.get() == len(current["items"]) - 1:
+                complete_simulation(current["id"])
+                return
+            position.set(position.get() + 1)
             feedback.set("")
             refresh()
+
+    def complete_simulation(sid):
+        store.finish(sid)
+        current = store.session(sid)
+        if current and current["status"] == "expired":
+            feedback.set(
+                "Time expired. Responses saved before expiry are retained; "
+                "unsaved responses are marked unanswered."
+            )
+        else:
+            feedback.set("Simulation submitted. Your review is ready.")
+        refresh()
 
     @reactive.effect
     @reactive.event(input.study_finish)
@@ -762,16 +952,7 @@ def server(input, _output, _session):
     def finish_simulation():
         sid = session_id.get()
         if sid and save_current_answer(simulated=True, refresh_view=False):
-            store.finish(sid)
-            current = store.session(sid)
-            if current and current["status"] == "expired":
-                feedback.set(
-                    "Time expired. Responses saved before expiry are retained; "
-                    "unsaved responses are marked unanswered."
-                )
-            else:
-                feedback.set("Simulation submitted. Your review is ready.")
-            refresh()
+            complete_simulation(sid)
 
     def render_option(option):
         return option_content(
@@ -793,25 +974,23 @@ def server(input, _output, _session):
     def answer_control(question, current):
         saved = store.response(current["id"], question["id"])
         value = saved["response"] if saved else ""
-        answer_input_id = (
-            "sim_answer" if current["mode"] == "mock" else "study_answer"
-        )
+        answer_id = answer_input_id(current, current["mode"] == "mock")
         if question["type"] == "mcq":
             choices = {
                 option if isinstance(option, str) else option["id"]: render_option(option)
                 for option in question["options"]
             }
             return ui.input_radio_buttons(
-                answer_input_id,
+                answer_id,
                 "Your answer",
                 choices,
                 selected=value,
             )
         if question["type"] == "text":
             return ui.input_text_area(
-                answer_input_id, "Your answer", value=value, rows=6
+                answer_id, "Your answer", value=value, rows=6
             )
-        return ui.input_text(answer_input_id, "Your answer", value=value)
+        return ui.input_text(answer_id, "Your answer", value=value)
 
     def session_card(current, simulated):
         if not current or (current["mode"] == "mock") != simulated:
@@ -828,21 +1007,26 @@ def server(input, _output, _session):
         question = questions[index]
         saved = store.response(current["id"], question["id"])
         children = []
+        meta = f"Question {index + 1} of {len(questions)}"
         if not simulated:
-            meta = f"Question {index + 1} of {len(questions)}"
             meta += (
                 " · Foundations"
                 if current["mode"] == "learn"
                 else " · Exam-style practice"
             )
-            children.append(ui.p(meta, class_="session-meta"))
+        children.append(ui.p(meta, class_="session-meta"))
+        if not simulated:
+            children.extend(
+                [
+                    ui.p(
+                        question["section"].title() + " · " + question["topic"],
+                        class_="eyebrow",
+                    ),
+                    question_origin(question),
+                ]
+            )
         children.extend(
             [
-                ui.p(
-                    question["section"].title() + " · " + question["topic"],
-                    class_="eyebrow",
-                ),
-                question_provenance(question),
                 *question_context(
                     question, store.asset_url, store.read_passage
                 ),
@@ -851,32 +1035,45 @@ def server(input, _output, _session):
             ]
         )
         if current["status"] == "active":
-            children.extend(
-                [
-                    ui.div(
-                        ui.input_action_button(
-                            "sim_previous" if simulated else "study_previous",
-                            "Previous",
-                            class_="btn-outline-secondary",
-                        ),
-                        ui.input_action_button(
-                            "sim_next" if simulated else "study_next",
-                            "Next",
-                            class_="btn-outline-secondary",
-                        ),
-                        ui.input_action_button(
-                            "sim_submit" if simulated else "study_submit",
-                            "Save answer",
-                            class_="btn-primary",
-                        ),
-                        ui.input_action_button(
-                            "sim_finish" if simulated else "study_finish",
-                            "Submit simulation" if simulated else "Finish session",
-                            class_="btn-outline-secondary",
-                        ),
-                        class_="d-flex flex-wrap gap-2 mt-3",
-                    ),
-                ]
+            next_label = "Next"
+            if simulated:
+                next_label = (
+                    "Save & Submit"
+                    if index == len(questions) - 1
+                    else "Save & Next"
+                )
+            controls = [
+                ui.input_action_button(
+                    "sim_previous" if simulated else "study_previous",
+                    "Previous",
+                    class_="btn-outline-secondary",
+                ),
+                ui.input_action_button(
+                    "sim_next" if simulated else "study_next",
+                    next_label,
+                    class_="btn-outline-secondary",
+                ),
+            ]
+            if not simulated:
+                controls.append(
+                    ui.input_action_button(
+                        "study_submit",
+                        "Save answer",
+                        class_="btn-primary",
+                    )
+                )
+            controls.append(
+                ui.input_action_button(
+                    "sim_finish" if simulated else "study_finish",
+                    "Submit simulation" if simulated else "Finish session",
+                    class_="btn-outline-secondary",
+                )
+            )
+            children.append(
+                ui.div(
+                    *controls,
+                    class_="d-flex flex-wrap gap-2 mt-3",
+                )
             )
         else:
             answer = question.get("answer")
@@ -911,7 +1108,7 @@ def server(input, _output, _session):
                         f"{question['topic']}",
                         class_="eyebrow",
                     ),
-                    question_provenance(question),
+                    question_origin(question),
                     *question_context(
                         question, store.asset_url, store.read_passage
                     ),
@@ -951,14 +1148,22 @@ def server(input, _output, _session):
     def study_session():
         return session_card(current_session(), simulated=False)
 
-    @render.ui
-    def study_feedback():
+    def feedback_output():
         message = feedback.get()
-        return ui.p(message, class_="feedback") if message else ui.TagList()
+        if message is None or message == "":
+            return ui.TagList()
+        return (
+            ui.p(message, class_="feedback")
+            if isinstance(message, str)
+            else message
+        )
 
     @render.ui
-    def sim_status():
-        reactive.invalidate_later(1)
+    def study_feedback():
+        return feedback_output()
+
+    @render.ui
+    def sim_countdown():
         current = current_session()
         if (
             not current
@@ -966,16 +1171,19 @@ def server(input, _output, _session):
             or current["status"] != "active"
         ):
             return ui.TagList()
-        remaining = store.remaining(current["id"])
-        index = min(position.get(), len(current["items"]) - 1)
-        countdown = (
-            f" · {remaining // 60:02d}:{remaining % 60:02d} remaining"
-            if remaining is not None
-            else ""
-        )
-        return ui.p(
-            f"Question {index + 1} of {len(current['items'])}{countdown}",
+        return ui.tags.span(
+            {"data-deadline": current["deadline"]},
             class_="session-meta",
+        )
+
+    @render.ui
+    def sim_availability():
+        revision.get()
+        counts = store.simulation_question_counts(input.sim_section())
+        return ui.p(
+            f"Available questions: {counts['available']} · "
+            f"Unseen: {counts['unseen']}.",
+            class_="form-text",
         )
 
     @render.ui
@@ -984,22 +1192,59 @@ def server(input, _output, _session):
 
     @render.ui
     def sim_feedback():
-        message = feedback.get()
-        return ui.p(message, class_="feedback") if message else ui.TagList()
+        return feedback_output()
+
+    @render.ui
+    def settings_feedback():
+        return feedback_output()
+
+    @render.ui
+    def settings_content():
+        revision.get()
+        summary = store.question_bank_summary()
+
+        def count_list(counts, category, format_label):
+            if not counts:
+                return ui.p(f"No questions by {category} yet.", class_="muted")
+            return ui.tags.ul(
+                *[
+                    ui.tags.li(f"{format_label(name)}: {count}")
+                    for name, count in counts.items()
+                ]
+            )
+
+        return ui.layout_columns(
+            ui.card(
+                ui.div(str(summary["total"]), class_="metric"),
+                ui.div("Total questions", class_="metric-label"),
+                fill=False,
+            ),
+            ui.card(
+                ui.card_header("Questions by origin"),
+                count_list(
+                    summary["by_origin"],
+                    "origin",
+                    lambda origin: origin_names[origin],
+                ),
+                fill=False,
+            ),
+            ui.card(
+                ui.card_header("Questions by section"),
+                count_list(
+                    summary["by_section"],
+                    "section",
+                    lambda section: section_names.get(
+                        section, section.title()
+                    ),
+                ),
+                fill=False,
+            ),
+            col_widths=(4, 4, 4),
+        )
 
     @render.ui
     def dashboard_content():
-        current = current_session()
-        if (
-            current
-            and current["mode"] == "mock"
-            and current["status"] == "active"
-        ):
-            return ui.div(
-                "Dashboard results are hidden while a simulation is in progress.",
-                class_="feedback",
-            )
-
+        revision.get()
         metrics = store.metrics()
         rows = store.by_section()
         performance = (
@@ -1028,8 +1273,146 @@ def server(input, _output, _session):
                 ),
             )
             if rows
-            else ui.p("Saved answers will appear here as you study.", class_="muted")
+            else ui.p("Study answers will appear here as you study.", class_="muted")
         )
+        results = store.simulation_results()
+        latest_by_section = {}
+        best_by_section = {}
+        for result in results:
+            section = result["section"]
+            latest_by_section.setdefault(section, result)
+            if result["score"] is not None and not result["manual_assessment"]:
+                previous = best_by_section.get(section)
+                if previous is None or result["score"] > previous["score"]:
+                    best_by_section[section] = result
+
+        def score_label(result):
+            if result is None:
+                return "—"
+            if result["total"] == 0:
+                return "Manual assessment"
+            points = (
+                f"{result['score']:g}/{result['score_max']:g} points"
+                if result["score"] is not None
+                else "unscored"
+            )
+            return f"{result['correct']}/{result['total']} objective ({points})"
+
+        simulation_rows = []
+        for section in CONFIG["sections"]:
+            latest = latest_by_section.get(section)
+            best = best_by_section.get(section)
+            if latest is None:
+                result_status = "—"
+            elif latest["manual_assessment"]:
+                result_status = "Manual assessment"
+            elif latest["passed"] is None:
+                result_status = "—"
+            else:
+                result_status = "Pass" if latest["passed"] else "Below pass mark"
+            if CONFIG["sections"][section].get("pass_group"):
+                result_status = "Combined threshold"
+            simulation_rows.append(
+                ui.tags.tr(
+                    ui.tags.td(section_names.get(section, section)),
+                    ui.tags.td(score_label(latest)),
+                    ui.tags.td(score_label(best)),
+                    ui.tags.td(result_status),
+                )
+            )
+
+        combined_results = []
+        for group in CONFIG.get("combined_pass_scores", {}).values():
+            members = [
+                latest_by_section.get(section) for section in group["sections"]
+            ]
+            if any(
+                result is None
+                or result["score"] is None
+                or result["manual_assessment"]
+                for result in members
+            ):
+                combined_results.append(
+                    ui.p(
+                        "Combined numerical and abstract reasoning: complete "
+                        "both sections to see the combined pass result.",
+                        class_="muted",
+                    )
+                )
+                continue
+            score = sum(result["score"] for result in members)
+            passed = score >= group["pass_score"]
+            combined_results.append(
+                ui.p(
+                    "Latest combined numerical and abstract reasoning: "
+                    f"{score:g}/{group['score_max']:g} points — "
+                    f"{'Pass' if passed else 'Below pass mark'} "
+                    f"(threshold {group['pass_score']}/{group['score_max']})."
+                )
+            )
+        if not results:
+            simulation_performance = ui.p(
+                "Completed simulation results will appear here.",
+                class_="muted",
+            )
+            simulation_history = ui.p(
+                "Completed simulations will appear here.", class_="muted"
+            )
+        else:
+            simulation_performance = ui.TagList(
+                ui.tags.table(
+                    {"class": "table align-middle"},
+                    ui.tags.thead(
+                        ui.tags.tr(
+                            ui.tags.th("Section"),
+                            ui.tags.th("Latest score"),
+                            ui.tags.th("Best score"),
+                            ui.tags.th("Passing status"),
+                        )
+                    ),
+                    ui.tags.tbody(*simulation_rows),
+                ),
+                *combined_results,
+            )
+            history_rows = []
+            for result in results[:10]:
+                completed = (
+                    "Submitted"
+                    if result["status"] == "finished"
+                    else "Time expired"
+                )
+                if result["manual_assessment"]:
+                    completed += " · Manual assessment required"
+                elif result["passed"] is not None:
+                    completed += (
+                        " · Pass" if result["passed"] else " · Below pass mark"
+                    )
+                history_rows.append(
+                    ui.tags.tr(
+                        ui.tags.td(
+                            datetime.fromtimestamp(result["started"]).strftime(
+                                "%Y-%m-%d"
+                            )
+                        ),
+                        ui.tags.td(
+                            section_names.get(result["section"], result["section"])
+                        ),
+                        ui.tags.td(score_label(result)),
+                        ui.tags.td(completed),
+                    )
+                )
+            simulation_history = ui.tags.table(
+                {"class": "table align-middle"},
+                ui.tags.thead(
+                    ui.tags.tr(
+                        ui.tags.th("Date"),
+                        ui.tags.th("Section"),
+                        ui.tags.th("Score"),
+                        ui.tags.th("Completion status"),
+                    )
+                ),
+                ui.tags.tbody(*history_rows),
+            )
         return ui.TagList(
             ui.layout_columns(
                 ui.card(
@@ -1038,23 +1421,33 @@ def server(input, _output, _session):
                     fill=False,
                 ),
                 ui.card(
-                    ui.div(
-                        f"{metrics['accuracy']:.0%}"
-                        if metrics["accuracy"] is not None
-                        else "—",
-                        class_="metric",
-                    ),
-                    ui.div("Objective accuracy", class_="metric-label"),
+                    ui.div(str(metrics["study_sessions"]), class_="metric"),
+                    ui.div("Study sessions", class_="metric-label"),
                     fill=False,
                 ),
-                col_widths=(6, 6),
+                ui.card(
+                    ui.div(str(metrics["completed_simulations"]), class_="metric"),
+                    ui.div("Completed simulations", class_="metric-label"),
+                    fill=False,
+                ),
+                col_widths=(4, 4, 4),
             ),
             ui.card(
-                ui.card_header("Performance by section"),
+                ui.card_header("Study performance · learn and practice"),
                 performance,
                 fill=False,
             ),
-            ui.p("Results reset when this session ends.", class_="muted"),
+            ui.card(
+                ui.card_header("Simulation performance"),
+                simulation_performance,
+                fill=False,
+            ),
+            ui.card(
+                ui.card_header("Recent simulation history"),
+                simulation_history,
+                fill=False,
+            ),
+            ui.p("Results reset when this browser session ends.", class_="muted"),
         )
 
 
