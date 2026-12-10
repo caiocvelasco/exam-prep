@@ -2,3 +2,5 @@ __pycache__/
 .venv/
 *.duckdb*
 .env
+architecture.html
+architecture_files/
