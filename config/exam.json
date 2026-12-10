@@ -1,0 +1,43 @@
+{
+  "sections": {
+    "verbal": {
+      "count": 3,
+      "minutes": 5,
+      "score_min": 0,
+      "score_max": 3,
+      "pass_score": null
+    },
+    "numerical": {
+      "count": 3,
+      "minutes": 5,
+      "score_min": 0,
+      "score_max": 3,
+      "pass_score": null
+    },
+    "abstract": {
+      "count": 3,
+      "minutes": 5,
+      "score_min": 0,
+      "score_max": 3,
+      "pass_score": null
+    },
+    "field": {
+      "count": 3,
+      "minutes": 5,
+      "score_min": 0,
+      "score_max": 3,
+      "pass_score": null
+    },
+    "written": {
+      "count": 1,
+      "minutes": 5,
+      "score_min": 0,
+      "score_max": 10,
+      "pass_score": null,
+      "assessment": "manual",
+      "item_label": "practice prompt"
+    }
+  },
+  "combined_pass_scores": {},
+  "notes": []
+}

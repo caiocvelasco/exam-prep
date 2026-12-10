@@ -2,7 +2,7 @@
 
 Practice. Simulate. Improve.
 
-An interactive exam preparation showcase built with Python, Shiny and DuckDB. Original demonstration questions cover verbal, numerical and abstract reasoning, data knowledge and written communication. Study mode provides feedback; timed simulations defer feedback until submission. Progress is temporary and isolated per browser session. No official exam content or user accounts.
+Interactive exam preparation showcase built with Python, Shiny and DuckDB. Includes original demonstration exercises, timed simulations, answer explanations and session-specific performance tracking. No official exam materials or user accounts. Progress resets when the browser session ends.
 
 ## Run locally
 
