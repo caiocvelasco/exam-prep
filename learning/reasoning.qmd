@@ -1,6 +1,86 @@
 ---
-title: "Reasoning skills"
-subtitle: "Reading, numbers and patterns"
+title: "Reasoning tests"
+subtitle: "Understand the skills before practising under exam conditions"
 ---
 
-<section class="learning-card"><h2>Verbal reasoning</h2><p>Find the exact claim and distinguish facts supported by a passage from plausible but unsupported inferences.</p></section><section class="learning-card"><h2>Numerical reasoning</h2><p>Check units, bases and denominators. An increase from 80 to 100 is (100 − 80) / 80 = 25%. Learn the difference between percentage change and percentage points with <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Percentage_point" target="_blank" rel="noopener noreferrer">Eurostat's glossary</a>.</p></section><section class="learning-card"><h2>Abstract reasoning</h2><p>Test individual attributes: rotation, position, orientation, number and alternation. Confirm a rule against the full series.</p></section><p>The examples are deliberately basic and are not calibrated to real examination difficulty.</p>
+## About the tests
+
+Verbal, numerical and abstract reasoning assess how you interpret information and identify logical relationships. The public simulator offers short timed practice sessions. See [Plan your practice](orientation.qmd) for the format.
+
+## Verbal reasoning
+
+Read the exact assertion, identify evidence in the passage and distinguish supported conclusions from assumptions. Use the following independent introduction before practising in **Study**.
+
+::: {.learning-card}
+### A repeatable reading technique
+
+**Original learning guide · Free**
+
+Read the assertion first. Locate the relevant sentence, identify qualifiers such as *all*, *some* and *only*, and decide whether the evidence supports the assertion, contradicts it or leaves it unresolved. For example, a passage stating that some offices close early does not establish that every office closes early.
+
+:::
+
+
+## Numerical reasoning
+
+Focus on proportions, changes over time, units and interpreting tables rather than memorising domain facts.
+
+::: {.learning-card}
+### Numerical reasoning — worked explanation
+
+**Original worked example · Free**
+
+A service processes 240 requests on Monday and 300 on Tuesday. The relative increase is (300 − 240) / 240 = 25%. If 60 of Tuesday's requests require review, the review share is 60 / 300 = 20%. Notice that these two calculations use different denominators.
+
+:::
+
+
+
+::: {.learning-card}
+
+### Comparing GDP: growth rate and per capita
+
+**Eurostat · Official institutional tutorial · English · Free**
+
+[Read the lesson and explore the interactive examples](https://ec.europa.eu/eurostat/web/european-statistics-learning-hub/statistics-for-beginners/comparing-gross-domestic-product).
+
+Focus on the sections about comparing population sizes and changes over time. Work through the per-person calculation and distinguish totals from rates and indices. The worked examples and visualisations teach transferable numerical interpretation; this teaches general numerical interpretation.
+
+*Content checked:* article and worked examples, 15 December 2026.
+
+:::
+
+
+::: {.learning-card}
+
+### Percentage points
+
+**Eurostat · Official institutional reference · English · Free**
+
+[Read the short definition](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary%3APercentage_point).
+
+Use the example to distinguish changes in percentages from relative percentage change. This is a useful short refresher before numerical practice.
+
+*Content checked:* indexed definition and example, 15 December 2026.
+
+:::
+
+## Abstract reasoning
+
+Track one feature at a time: number, position, shape, orientation or other visual attributes. Test a proposed rule against the entire sequence before selecting an option. 
+
+::: {.learning-card}
+### Abstract reasoning — worked explanation
+
+**Original worked example · Free**
+
+<svg viewBox="0 0 320 70" width="320" role="img" aria-label="Arrows pointing up, right, down, then left"><g fill="#45617d"><path d="M40 8 L54 28 H46 V55 H34 V28 H26 Z"/><path d="M120 8 L134 28 H126 V55 H114 V28 H106 Z" transform="rotate(90 120 32)"/><path d="M200 8 L214 28 H206 V55 H194 V28 H186 Z" transform="rotate(180 200 32)"/><path d="M280 8 L294 28 H286 V55 H274 V28 H266 Z" transform="rotate(270 280 32)"/></g></svg>
+
+Each arrow rotates 90 degrees clockwise. The next arrow points up. Check all transitions before accepting the rule.
+
+:::
+
+
+## Apply what you learned
+
+Move to **Study** for untimed questions with feedback, then **Simulate** to test speed and accuracy.

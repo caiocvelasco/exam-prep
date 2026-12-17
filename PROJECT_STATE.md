@@ -17,3 +17,6 @@ Do not include official/unofficial/private question batches, protected materials
 Run Python regression tests and Quarto render; confirm local Study, Simulate, Learn navigation, dashboard and two-session isolation. After validation, merge PR and verify Posit automatic deployment. Production main unchanged until merge.
 ## Known limitations
 Links to external educational resources are references only, not endorsements. Video embedding and provider-specific tutorials intentionally excluded. Prebuilt HTML and Quarto output may vary slightly in layout.
+
+## Parity revision
+Restored the private learning design, grouped sidebar, detailed institutional lesson cards and three publisher-hosted institutional video embeds. Replaced competition orientation, branded provider lessons and guides with generic equivalents; retained source attribution. Study is again the default navigation tab. The static HTML is a lightweight equivalent of the Quarto source, not a byte-identical Quarto render. Browser and external video playback remain unverified.

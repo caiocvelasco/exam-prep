@@ -1,0 +1,36 @@
+<script>
+// Shiny static mounts serve files, not directory indexes.
+// Restore explicit index.html URLs after Quarto's clean-URL rewrite.
+window.addEventListener("DOMContentLoaded", function () {
+  function restoreIndexLinks() {
+    for (const link of document.querySelectorAll("a[data-original-href]")) {
+      const original = new URL(link.dataset.originalHref, window.location.href);
+      const current = new URL(link.href, window.location.href);
+      if (original.origin === window.location.origin &&
+          original.pathname.endsWith("/index.html") &&
+          current.pathname === original.pathname.slice(0, -"index.html".length)) {
+        link.href = original.href;
+      }
+    }
+  }
+  // Quarto registers its own DOMContentLoaded listener before this script.
+  // A zero-delay callback also covers listener registration order differences.
+  function versionLinks() {
+    const version = new URL(window.location.href).searchParams.get("v");
+    if (!version) return;
+    for (const link of document.querySelectorAll("a[href]")) {
+      const url = new URL(link.href, window.location.href);
+      if (url.origin === window.location.origin &&
+          url.pathname.startsWith("/learning/") &&
+          url.pathname.endsWith(".html")) {
+        url.searchParams.set("v", version);
+        link.href = url.href;
+      }
+    }
+  }
+  window.setTimeout(function () {
+    restoreIndexLinks();
+    versionLinks();
+  }, 0);
+});
+</script>

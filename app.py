@@ -649,6 +649,7 @@ app_ui = ui.page_navbar(
     ),
     title=ui.span("ExamPrep"),
     id="main_navigation",
+    selected="Study",
     header=ui.TagList(
         ui.tags.style(app_css),
         ui.tags.script(countdown_script),

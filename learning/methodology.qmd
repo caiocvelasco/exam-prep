@@ -1,6 +1,24 @@
 ---
-title: "Sources & methodology"
-subtitle: "What these materials can and cannot show"
+title: "Sources and methodology"
+subtitle: "Reliable references for deliberate practice"
 ---
 
-<section class="learning-card"><h2>Original questions only</h2><p>All publicly distributed sample questions are synthetic learning exercises. No private study questions, official recruitment materials or restricted external question banks are included.</p></section><section class="learning-card"><h2>Educational references</h2><p>The site links to general public materials from <a href="https://ec.europa.eu/eurostat/web/european-statistics-learning-hub" target="_blank" rel="noopener noreferrer">Eurostat</a> and <a href="https://translation.ec.europa.eu/languages-and-translation-european-commission/plain-language-making-european-commission-texts-clear_en" target="_blank" rel="noopener noreferrer">European Commission translation services</a>. These are third-party references, not endorsements.</p></section><section class="learning-card"><h2>Limitations and privacy</h2><p>Difficulty is uncalibrated. There are no official passing thresholds. Every Shiny visitor receives temporary, isolated DuckDB storage, deleted when the browser session ends.</p></section>
+## Reference library
+
+::: {.learning-card}
+### Institutional learning materials
+
+[Eurostat Learning Hub](https://ec.europa.eu/eurostat/web/european-statistics-learning-hub) and [European Commission clear-language guidance](https://translation.ec.europa.eu/languages-and-translation-european-commission/plain-language-making-european-commission-texts-clear_en) provide general educational references. Linked and embedded resources remain with their original publishers.
+:::
+
+## How to interpret resources
+
+| Source | How to use it |
+|---|---|
+| Institutional learning materials | Understand concepts and methods |
+| Public technical documentation | Learn tools and practical techniques |
+| Original synthetic exercises | Apply knowledge and practise pacing |
+
+## Choosing what to study
+
+Prefer focused resources that address a specific knowledge gap. Difficulty is not independently calibrated. No official examination affiliation, pass thresholds or predicted outcomes are claimed. Visitor history is temporary and isolated.

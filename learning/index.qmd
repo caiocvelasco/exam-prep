@@ -1,6 +1,52 @@
 ---
 title: "Learning Centre"
-subtitle: "A simple journey from understanding to practice"
+subtitle: "Reasoning, data processing, analytics and communication"
 ---
 
-<p class="lead">Learn the concepts, apply them in Study, and test your pace in Simulate. This is a general-purpose, original demonstration—not an official examination programme.</p><div class="learning-grid journey-grid"><section class="learning-card journey-card"><div class="journey-stage">01 · ORIENT</div><h2><a href="orientation.html">Plan your practice</a></h2><p>Understand the demonstration and how to read your scores.</p></section><section class="learning-card journey-card"><div class="journey-stage">02 · REASON</div><h2><a href="reasoning.html">Reasoning skills</a></h2><p>Apply evidence, numerical reasoning and visual pattern rules.</p></section><section class="learning-card journey-card"><div class="journey-stage">03 · APPLY</div><h2><a href="field/index.html">Data & statistics</a></h2><p>Review fundamental data quality and analytical ideas.</p></section><section class="learning-card journey-card"><div class="journey-stage">04 · COMMUNICATE</div><h2><a href="written.html">Written communication</a></h2><p>Learn to build short, clear, well-supported responses.</p></section></div><p>Move to Study for feedback and Simulate for a short timed section. Learn more about <a href="methodology.html">source quality and limitations</a>.</p>
+## Your learning journey
+
+::: {.learning-grid .journey-grid}
+::: {.learning-card}
+::: {.journey-stage}
+01 · Get oriented
+:::
+### [Plan your practice](orientation.qmd)
+
+Understand the practice formats, time limits and scoring before deciding what to study.
+:::
+
+::: {.learning-card}
+::: {.journey-stage}
+02 · Train reasoning
+:::
+### [Reasoning tests](reasoning.qmd)
+
+Learn the techniques behind verbal, numerical and abstract reasoning. Apply them in Study and Simulate.
+:::
+
+::: {.learning-card}
+::: {.journey-stage}
+03 · Field-related knowledge
+:::
+### [Field-related MCQ](field/index.qmd)
+
+Learn applied data and statistical concepts through selected institutional materials.
+:::
+
+::: {.learning-card}
+::: {.journey-stage}
+04 · Prepare your writing
+:::
+### [Written communication](written.qmd)
+
+Use institutional writing guidance to prepare clear, evidence-based responses.
+:::
+:::
+
+## Put learning into practice
+
+After each learning session, return to **Study** for untimed questions or **Simulate** for timed practice. Use the Dashboard to identify what needs further work. Follow the journey in order or choose the topic you need most.
+
+## Evidence first
+
+The [reference library](methodology.qmd) explains how resources are selected and how institutional references differ from practice guidance. 

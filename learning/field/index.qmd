@@ -1,6 +1,98 @@
 ---
-title: "Data & statistics"
-subtitle: "Build sound reasoning from data"
+title: "Field-related MCQ"
+subtitle: "Data processing, analytics and statistics"
 ---
 
-<section class="learning-card"><h2>Data quality</h2><p>Consider completeness, validity, consistency, uniqueness and timeliness. See <a href="https://ec.europa.eu/eurostat/data/data-validation" target="_blank" rel="noopener noreferrer">Eurostat data validation</a>.</p></section><section class="learning-card"><h2>Statistical interpretation</h2><p>Distinguish means and medians, samples and populations, and correlation and causation. Explore <a href="https://ec.europa.eu/eurostat/web/european-statistics-learning-hub/statistics-for-beginners/comparing-gross-domestic-product" target="_blank" rel="noopener noreferrer">Eurostat's comparison tutorial</a>.</p></section><section class="learning-card"><h2>Metadata</h2><p>Document definitions, sources and refresh procedures. See <a href="https://ec.europa.eu/eurostat/web/metadata/reference-metadata-reporting-standards" target="_blank" rel="noopener noreferrer">Eurostat's metadata standards</a>.</p></section><p>Continue with <a href="guides.html">applied concepts</a>.</p>
+## About the test
+
+The field-related practice section covers data processing, analytics and statistics. The short synthetic exercises illustrate concepts rather than a calibrated professional assessment. See [Plan your practice](../orientation.qmd).
+
+## Choose what to study
+
+Start with data quality, statistical interpretation and data exchange. Then revisit governance, visualisation and the practical use of analytical tools. These are suggested learning priorities, not a fixed syllabus. [Applied study guides](guides.qmd) explain the independent evidence behind these suggestions.
+
+## Data quality and validation
+
+
+::: {.learning-card}
+### ESS data validation
+
+**Eurostat · Official institutional video and reading**
+
+Read the [official validation workflow](https://ec.europa.eu/eurostat/data/data-validation) before watching. Understand how common rules are agreed, how national providers check their submissions, and how Eurostat responds to validation results.
+
+<div class="lesson-video">
+<iframe src="https://www.youtube-nocookie.com/embed/vuBJxGtg7qA" title="ESS data validation" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</div>
+
+[Watch on YouTube](https://www.youtube.com/watch?v=vuBJxGtg7qA) if the embedded player is unavailable.
+
+*Content checked:* institutional workflow and official video link; recording and playback not independently tested.
+:::
+
+
+::: {.learning-card}
+### Statistical quality frameworks
+
+**EMOS · Eurostat and institutional partners · Recorded lectures and slides**
+
+[Open the lecture materials](https://cros.ec.europa.eu/book-page/emos-course-economic-and-financial-statistics). Select **Introduction to official statistics**, especially lectures 1, 4 and 5. Focus on the purpose of official statistics and quality assurance, not advanced financial statistics.
+
+[Watch the lecture block](https://www.youtube.com/playlist?list=PLvAWWOTsa937RSZGZq62ZH5GkJxBt9u3J). The course outline is verified; individual recording durations and full contents have not been checked.
+:::
+
+
+::: {.learning-card}
+### European Statistics Code of Practice
+
+**Eurostat · Official institutional reading**
+
+[Read the overview](https://ec.europa.eu/eurostat/web/quality/european-quality-standards/european-statistics-code-of-practice). Understand the distinction between institutional conditions, statistical processes and statistical outputs. Use this as a reference alongside the quality lectures.
+:::
+
+## Statistical data and metadata
+
+::: {.learning-card}
+### Introduction to SDMX
+
+**Eurostat · Official institutional video tutorial · English or Spanish**
+
+[Open the Introduction to SDMX tutorial](https://ec.europa.eu/eurostat/web/sdmx-infospace/trainings-tutorials).
+
+On the page, select **Introduction to SDMX**. Focus on why statistical data and metadata need common exchange standards. The publisher lists legacy video formats and a student book for version 2.0; playback and current access have not been independently tested. Do not treat the older implementation details as current requirements.
+
+*Content checked:* publisher's tutorial listing, 15 December 2026; video itself not viewed.
+:::
+
+::: {.learning-card}
+### Reference metadata reporting standards
+
+**Eurostat · Official institutional reading · English · Free**
+
+[Read the explanation and workflow diagram](https://ec.europa.eu/eurostat/web/metadata/reference-metadata-reporting-standards).
+
+Focus on why metadata matter, the purpose of SIMS, and the differences between ESMS and ESQRS. The reporting workflow illustrates how national statistical authorities and Eurostat exchange and validate metadata. Aim for conceptual understanding rather than memorising software interfaces.
+
+*Content checked:* full web article and diagram descriptions, 15 December 2026.
+:::
+
+## Optional deeper learning
+
+
+::: {.learning-card}
+### SDMX and interoperability of standards
+
+**Eurostat CROS · Expert workshop · 2024**
+
+[See the official session outline and slides](https://cros.ec.europa.eu/book-page/sdmx-and-interoperability-standards). Use this only after the introductory SDMX material, to understand why common standards support interoperability. The specialist presentations are optional advanced learning.
+
+<div class="lesson-video">
+<iframe src="https://www.youtube-nocookie.com/embed/BNU13s4m6IE" title="SDMX and interoperability of standards" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</div>
+
+[Watch on YouTube](https://www.youtube.com/watch?v=BNU13s4m6IE) if the embedded player is unavailable.
+
+*Content checked:* session outline and recording link; slides and recording not reviewed in full.
+:::
+
+These materials support relevant professional knowledge. They are not a prediction of specific exam questions.

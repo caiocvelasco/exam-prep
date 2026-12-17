@@ -29,3 +29,5 @@ Optional documentation: `quarto render architecture.qmd`. Deployment: Posit Conn
 
 ## Learning Centre
 The public Learning Centre is shipped as prebuilt static HTML in `learning/_site/` with editable Quarto sources in `learning/`. Posit runs the site without Quarto as a runtime dependency. Rebuild with `quarto render learning` after editing sources and review the generated HTML before release. Unlike the private application, this site contains no competition-specific guidance, paid course content or third-party question banks.
+
+The Learning Centre includes original worked examples, institutional learning references and publisher-hosted institutional video players. External video playback depends on the publisher and browser; no video files are copied. The checked-in lightweight static HTML is a deployment equivalent of the Quarto sources, not an identical Quarto build.

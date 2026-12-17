@@ -1,6 +1,36 @@
 ---
 title: "Plan your practice"
-subtitle: "Understand the study and simulation modes"
+subtitle: "The practice format and learning priorities"
 ---
 
-<section class="learning-card"><h2>Study mode</h2><p>Use Foundations or Exam-style practice for immediate feedback. Unseen items come first, followed by previous errors and earlier answered questions.</p></section><section class="learning-card"><h2>Simulation mode</h2><p>Short timed sections show results after submission or expiry. Each objective section contains three questions in five minutes; written communication uses one manually assessed prompt.</p></section><section class="learning-card"><h2>Interpret your progress</h2><p>Attempt accuracy and unique question coverage measure different things. Unanswered objective questions count in simulated scores. Results are not official examination outcomes.</p></section><p>Visitor data are temporary and isolated per browser session.</p>
+## How to use ExamPrep
+
+::: {.learning-card}
+### Study
+
+Choose Foundations or Exam-style practice. Work without a deadline, submit answers and review explanations. The engine prioritizes unseen questions, then previous errors, then older attempts.
+:::
+
+::: {.learning-card}
+### Simulate
+
+Select a section and a question selection policy. Answer under a deadline, navigate between questions, and review results after finishing or expiry.
+:::
+
+## Demonstration structure
+
+| Section | Items | Time |
+|---|---:|---:|
+| Verbal | 3 | 5 min |
+| Numerical | 3 | 5 min |
+| Abstract | 3 | 5 min |
+| Data and statistics | 3 | 5 min |
+| Written communication | 1 prompt | 5 min |
+
+::: {.learning-note}
+These are demonstration settings, not official examination requirements. Written answers require manual assessment. All questions are synthetic.
+:::
+
+## Preparation implications
+
+Use the Dashboard to distinguish accuracy from coverage. Review mistakes, then repeat a timed session. Unanswered objective items count toward the total. Results are temporary and isolated to your browser session.

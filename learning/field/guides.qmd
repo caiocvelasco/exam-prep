@@ -1,6 +1,36 @@
 ---
-title: "Applied concepts"
-subtitle: "Focused statistical and technical refreshers"
+title: "Applied study guides"
+subtitle: "Independent learning pathways for data and statistics"
 ---
 
-<section class="learning-card"><h2>Statistics and experimentation</h2><p>Review sampling, basic uncertainty, random assignment and threats to validity. Randomization reduces confounding in expectation, not measurement error.</p></section><section class="learning-card"><h2>SQL and data handling</h2><p>Practice grouping, filters, joins and uniqueness. Check data grain before aggregation and record assumptions explicitly.</p></section><section class="learning-card"><h2>Data exchange</h2><p>Metadata and consistent identifiers improve interoperability. Learn about <a href="https://ec.europa.eu/eurostat/web/sdmx-infospace" target="_blank" rel="noopener noreferrer">SDMX from Eurostat</a>.</p></section><p>These topics are general education, not a prediction of exam questions.</p>
+Choose a focused resource for each knowledge gap. These are general educational references, not a fixed examination syllabus.
+
+::: {.learning-card}
+### Statistics and interpretation
+
+**Eurostat · Institutional learning hub · Free**
+
+[Explore statistics for beginners](https://ec.europa.eu/eurostat/web/european-statistics-learning-hub).
+
+Start with interpreting totals, rates and population comparisons. Explain the denominator and units before calculating a result.
+:::
+
+::: {.learning-card}
+### SQL and data processing
+
+**DuckDB · Public documentation · Free**
+
+[Read the SQL introduction](https://duckdb.org/docs/stable/sql/introduction).
+
+Practise filtering, joins, aggregation and missing values. Check the grain of a dataset before grouping and test whether keys are unique.
+:::
+
+::: {.learning-card}
+### Statistical standards and data exchange
+
+**Eurostat · Institutional reference · Free**
+
+[Explore SDMX training and tutorials](https://ec.europa.eu/eurostat/web/sdmx-infospace/trainings-tutorials).
+
+Focus on why common definitions, identifiers and metadata make statistical exchange reliable. Advanced implementation details are optional.
+:::
