@@ -1,0 +1,43 @@
+---
+title: "Written communication"
+subtitle: "Written communication based on supplied material"
+---
+
+## About the test
+
+Focus on answering the assignment clearly, using supplied information and adapting your writing to the intended audience. The demo uses a short manually assessed prompt.
+
+## Learn to write clearly
+
+::: {.learning-card}
+### How to write clearly
+
+**European Commission · Directorate-General for Translation · Official institutional guide · English and other EU languages**
+
+[Open the guide at the Publications Office](https://op.europa.eu/en/publication-detail/-/publication/725b7eb0-d92e-11e5-8fea-01aa75ed71a1).
+
+The guide is intended for drafting readable institutional documents. Use its advice on audience and purpose when preparing written responses. The publication page offers PDF downloads and indicates a newer edition; consult the latest accessible edition.
+
+*Content checked:* publication description and metadata, 15 December 2026; full guide not independently reviewed.
+:::
+
+
+::: {.learning-card}
+### Clear language at the European Commission
+
+**European Commission · Official institutional video**
+
+[Read the Commission's plain-language guidance](https://translation.ec.europa.eu/languages-and-translation-european-commission/plain-language-making-european-commission-texts-clear_en). Focus on writing for the reader, structuring information and revising for clarity.
+
+<div class="lesson-video">
+<iframe src="https://www.youtube-nocookie.com/embed/GoG4Dcjhhjg" title="Clear language at the European Commission" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</div>
+
+[Watch on YouTube](https://www.youtube.com/watch?v=GoG4Dcjhhjg) if the embedded player is unavailable.
+
+*Content checked:* official page, practical guidance and video link; recording and playback not independently tested.
+:::
+
+## Apply what you learned
+
+Practise identifying the reader, answering the assignment directly, organising information logically and expressing conclusions concisely. Write a response within the allotted time in **Study** or **Simulate**, then assess it against clarity, relevance, evidence and structure.

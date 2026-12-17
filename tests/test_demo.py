@@ -75,5 +75,19 @@ class DemoTests(unittest.TestCase):
             self.assertTrue((Path(path)/"exam.duckdb").exists())
         self.assertFalse(Path(path).exists())
 
+    def test_study_prioritization_and_coverage(self):
+        sid = self.x.start("practice", "numerical")
+        items = self.x.session(sid)["items"]
+        incorrect = next(o for o in items[0]["options"] if o != items[0]["answer"])
+        self.x.save(sid, items[0]["id"], incorrect)
+        self.x.save(sid, items[1]["id"], items[1]["answer"])
+        self.x.finish(sid)
+        self.assertEqual(self.x.study_question_counts("practice", "numerical"),
+                         {"available": 5, "unseen": 3})
+        self.assertEqual({s:(t,u) for s,t,u in self.x.study_coverage()}["numerical"], (10,2))
+        sid = self.x.start("practice", "numerical")
+        ids = [q["id"] for q in self.x.session(sid)["items"]]
+        self.assertEqual(ids[-2:], [items[0]["id"], items[1]["id"]])
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,52 @@
+---
+title: "Learning Centre"
+subtitle: "Reasoning, data processing, analytics and communication"
+---
+
+## Your learning journey
+
+::: {.learning-grid .journey-grid}
+::: {.learning-card}
+::: {.journey-stage}
+01 · Get oriented
+:::
+### [Plan your practice](orientation.qmd)
+
+Understand the practice formats, time limits and scoring before deciding what to study.
+:::
+
+::: {.learning-card}
+::: {.journey-stage}
+02 · Train reasoning
+:::
+### [Reasoning tests](reasoning.qmd)
+
+Learn the techniques behind verbal, numerical and abstract reasoning. Apply them in Study and Simulate.
+:::
+
+::: {.learning-card}
+::: {.journey-stage}
+03 · Field-related knowledge
+:::
+### [Field-related MCQ](field/index.qmd)
+
+Learn applied data and statistical concepts through selected institutional materials.
+:::
+
+::: {.learning-card}
+::: {.journey-stage}
+04 · Prepare your writing
+:::
+### [Written communication](written.qmd)
+
+Use institutional writing guidance to prepare clear, evidence-based responses.
+:::
+:::
+
+## Put learning into practice
+
+After each learning session, return to **Study** for untimed questions or **Simulate** for timed practice. Use the Dashboard to identify what needs further work. Follow the journey in order or choose the topic you need most.
+
+## Evidence first
+
+The [reference library](methodology.qmd) explains how resources are selected and how institutional references differ from practice guidance. 

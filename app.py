@@ -8,6 +8,7 @@ from datetime import datetime
 from shiny import App, reactive, render, ui
 
 from engine import Store
+from learning_integration import learning_panel, application_assets
 
 
 ROOT = Path(__file__).resolve().parent
@@ -410,6 +411,16 @@ body {
   color: var(--navy);
   font-weight: 600;
 }
+.selection-warning {
+  border: 1px solid #d6ab69;
+  border-left: 4px solid #a46e21;
+  background: #fff8ec;
+  border-radius: 8px;
+  padding: .8rem 1rem;
+  color: #694710;
+}
+.selection-warning > strong { display: block; margin-bottom: .35rem; }
+.selection-warning p { margin: 0; }
 @media (max-width: 767px) {
   .page-shell { padding-top: 1.5rem; }
   .navbar { padding-left: .75rem; padding-right: .75rem; }
@@ -476,6 +487,7 @@ countdown_script = """
 """
 
 app_ui = ui.page_navbar(
+    learning_panel(),
     ui.nav_panel(
         "Study",
         ui.div(
@@ -498,12 +510,14 @@ app_ui = ui.page_navbar(
                             "learn": "Foundations",
                             "practice": "Exam-style practice",
                         },
+                        selected="practice",
                     ),
                     ui.input_select(
                         "study_section",
                         "Subject",
                         section_names,
                     ),
+                    ui.output_ui("study_availability"),
                     ui.input_action_button(
                         "study_start", "Start studying", class_="btn-primary"
                     ),
@@ -635,6 +649,7 @@ app_ui = ui.page_navbar(
     ),
     title=ui.span("ExamPrep"),
     id="main_navigation",
+    selected="Study",
     header=ui.TagList(
         ui.tags.style(app_css),
         ui.tags.script(countdown_script),
@@ -1145,6 +1160,23 @@ def server(input, _output, _session):
         )
 
     @render.ui
+    def study_availability():
+        revision.get()
+        mode, section = input.study_mode(), input.study_section()
+        counts = store.study_question_counts(mode, section)
+        if not counts["available"]:
+            other = "practice" if mode == "learn" else "learn"
+            alternate = store.study_question_counts(other, section)["available"]
+            suggestion = ("Try Exam-style practice." if other == "practice"
+                          else "Try Foundations.") if alternate else "Choose another subject."
+            return ui.div(ui.strong("No questions available"),
+                ui.p("No synthetic exercises for this selection. " + suggestion),
+                class_="selection-warning", role="status")
+        return ui.p(
+            f"Available: {counts['available']} · Unseen: {counts['unseen']}. "
+            "Unseen first, then previous errors, then review.", class_="form-text")
+
+    @render.ui
     def study_session():
         return session_card(current_session(), simulated=False)
 
@@ -1246,34 +1278,22 @@ def server(input, _output, _session):
     def dashboard_content():
         revision.get()
         metrics = store.metrics()
-        rows = store.by_section()
+        rows = {section: (count, accuracy) for section, count, accuracy in store.by_section()}
+        coverage = {section: (total, unique) for section, total, unique in store.study_coverage()}
         performance = (
-            ui.tags.table(
-                {"class": "table align-middle"},
-                ui.tags.thead(
-                    ui.tags.tr(
-                        ui.tags.th("Section"),
-                        ui.tags.th("Answers"),
-                        ui.tags.th("Accuracy"),
-                    )
-                ),
-                ui.tags.tbody(
-                    *[
-                        ui.tags.tr(
-                            ui.tags.td(section_names.get(section, section)),
-                            ui.tags.td(count),
-                            ui.tags.td(
-                                f"{accuracy:.0%}"
-                                if accuracy is not None
-                                else "—"
-                            ),
-                        )
-                        for section, count, accuracy in rows
-                    ]
-                ),
-            )
-            if rows
-            else ui.p("Study answers will appear here as you study.", class_="muted")
+            ui.tags.table({"class": "table align-middle"},
+                ui.tags.thead(ui.tags.tr(
+                    ui.tags.th("Section"), ui.tags.th("Study attempts"),
+                    ui.tags.th("Attempt accuracy"), ui.tags.th("Unique studied / bank"))),
+                ui.tags.tbody(*[
+                    ui.tags.tr(ui.tags.td(section_names.get(section, section)),
+                        ui.tags.td(rows.get(section, (0, None))[0]),
+                        ui.tags.td(f"{rows[section][1]:.0%}"
+                            if section in rows and rows[section][1] is not None else "—"),
+                        ui.tags.td(f"{unique}/{total} ({unique/total:.0%})" if total else "0/0"))
+                    for section, (total, unique) in coverage.items()
+                ]))
+            if coverage else ui.p("No questions in the bank.", class_="muted")
         )
         results = store.simulation_results()
         latest_by_section = {}
@@ -1454,5 +1474,5 @@ def server(input, _output, _session):
 app = App(
     app_ui,
     server,
-    static_assets={},
+    static_assets=application_assets({}),
 )

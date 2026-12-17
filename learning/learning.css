@@ -1,0 +1,85 @@
+:root { --bs-body-color:#243447; --bs-link-color:#28567d; }
+body { font-family: Inter, "Segoe UI", sans-serif; background:#fff; line-height:1.7; }
+h1,h2,h3 { color:#18324f; letter-spacing:-.025em; }
+h1 { font-weight:720; }
+#quarto-sidebar { background:#f7f9fb; border-right:1px solid #e5eaf0; }
+.sidebar-title { color:#18324f; font-weight:700; }
+.sidebar-item-text { font-size:.94rem; }
+.sidebar-item .active { color:#18324f; font-weight:650; }
+.learning-kicker { color:#45617d; font-size:.78rem; letter-spacing:.12em; font-weight:700; text-transform:uppercase; }
+.learning-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:1rem; margin:1.25rem 0; }
+.learning-card { border:1px solid #e5eaf0; border-radius:10px; padding:1.15rem 1.3rem; background:#fff; }
+.learning-card h2,.learning-card h3 { margin-top:0; font-size:1.15rem; }
+.learning-card p:last-child { margin-bottom:0; }
+.learning-note { border-left:3px solid #9bb2c7; padding:.8rem 1rem; background:#f7f9fb; margin:1rem 0; }
+table { font-size:.94rem; }
+@media(max-width:600px) { .learning-card { padding:.9rem; } }
+
+/* Learning journey: distinguish stage headings from clickable pages. */
+#quarto-sidebar { padding-top:1.65rem; }
+#quarto-sidebar .sidebar-title { font-size:1.22rem; letter-spacing:-.035em; margin-bottom:1.4rem; }
+#quarto-sidebar .sidebar-menu-container > ul > li.sidebar-item-section {
+  border-top:1px solid #dce4ec;
+  padding-top:1rem;
+  margin-top:1rem;
+}
+#quarto-sidebar .sidebar-menu-container > ul > li.sidebar-item-section:first-child {
+  border-top:0;
+  padding-top:0;
+  margin-top:0;
+}
+#quarto-sidebar .sidebar-item-section > .sidebar-item-container .sidebar-item-text {
+  font-size:.75rem;
+  font-weight:750;
+  text-transform:uppercase;
+  letter-spacing:.055em;
+  color:#45617d;
+}
+#quarto-sidebar .sidebar-section .sidebar-item-container {
+  border-radius:6px;
+  margin:.18rem 0;
+}
+#quarto-sidebar a.sidebar-link:not(.sidebar-item-toggle) {
+  padding:.42rem .48rem;
+  line-height:1.35;
+}
+#quarto-sidebar .sidebar-item .sidebar-link.active {
+  background:#e4edf5;
+  color:#18324f;
+  font-weight:650;
+  box-shadow:inset 3px 0 #456a8c;
+}
+#quarto-sidebar a:focus-visible { outline:2px solid #28567d; outline-offset:2px; }
+.journey-stage { color:#45617d; font-size:.76rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+
+/* Landing page only: four stages in balanced rows, never a 3 + 1 layout. */
+.journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+@media(max-width:767px) { .journey-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Give the four home-page stages more visual weight without changing lesson cards. */
+.journey-grid > .learning-card {
+  background:#eaf0f6;
+  border:1px solid #b8c9da;
+  border-top:3px solid #456a8c;
+  box-shadow:0 2px 6px rgba(24,50,79,.07);
+  transition:background-color .15s ease, border-color .15s ease;
+}
+.journey-grid > .learning-card:hover,
+.journey-grid > .learning-card:focus-within {
+  background:#dce7f1;
+  border-color:#7896b1;
+}
+.journey-grid > .learning-card h3 a { color:#18324f; font-weight:700; }
+.journey-grid > .learning-card .journey-stage { color:#395875; }
+.journey-grid > .learning-card a:focus-visible { outline:2px solid #28567d; outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) { .journey-grid > .learning-card { transition:none; } }
+
+/* Responsive original video players, scoped to lessons. */
+.lesson-video { width:100%; max-width:760px; aspect-ratio:16/9; background:#18324f; border-radius:8px; overflow:hidden; margin:1rem 0; }
+.lesson-video iframe { display:block; width:100%; height:100%; border:0; }
+
+/* Competition orientation: separate official guidance from the supplementary webcast. */
+.competition-overview { display:grid; grid-template-columns:minmax(0,1fr); gap:1.5rem; margin:1.25rem 0 2rem; }
+.competition-overview > .learning-card { margin:0; }
+.competition-overview > .official-overview { background:#eaf0f6; border-color:#b8c9da; border-left:4px solid #456a8c; }
+.competition-overview > .independent-overview { border-color:#cbd6e1; }

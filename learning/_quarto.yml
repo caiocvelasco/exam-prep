@@ -1,0 +1,54 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - orientation.qmd
+    - reasoning.qmd
+    - field/index.qmd
+    - field/guides.qmd
+    - written.qmd
+    - methodology.qmd
+website:
+  title: "ExamPrep Learning Centre"
+  search: false
+  sidebar:
+    title: "Learning Centre"
+    style: docked
+    collapse-level: 2
+    contents:
+      - section: "01 · Get oriented"
+        contents:
+          - href: index.qmd
+            text: "Start here"
+          - href: orientation.qmd
+            text: "Plan your practice"
+      - section: "02 · Train reasoning"
+        contents:
+          - href: reasoning.qmd
+            text: "Reasoning tests"
+      - section: "03 · Field-related knowledge"
+        contents:
+          - href: field/index.qmd
+            text: "Field-related MCQ"
+          - href: field/guides.qmd
+            text: "Applied study guides"
+      - section: "04 · Prepare your writing"
+        contents:
+          - href: written.qmd
+            text: "Written communication"
+      - section: "Reference library"
+        contents:
+          - href: methodology.qmd
+            text: "Sources and methodology"
+format:
+  html:
+    theme: cosmo
+    css: learning.css
+    include-after-body: explicit-index-links.html
+    toc: true
+    toc-depth: 2
+    page-layout: article
+    link-external-newwindow: true
+execute:
+  enabled: false
