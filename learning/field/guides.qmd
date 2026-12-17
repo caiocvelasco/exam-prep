@@ -1,0 +1,6 @@
+---
+title: "Applied concepts"
+subtitle: "Focused statistical and technical refreshers"
+---
+
+<section class="learning-card"><h2>Statistics and experimentation</h2><p>Review sampling, basic uncertainty, random assignment and threats to validity. Randomization reduces confounding in expectation, not measurement error.</p></section><section class="learning-card"><h2>SQL and data handling</h2><p>Practice grouping, filters, joins and uniqueness. Check data grain before aggregation and record assumptions explicitly.</p></section><section class="learning-card"><h2>Data exchange</h2><p>Metadata and consistent identifiers improve interoperability. Learn about <a href="https://ec.europa.eu/eurostat/web/sdmx-infospace" target="_blank" rel="noopener noreferrer">SDMX from Eurostat</a>.</p></section><p>These topics are general education, not a prediction of exam questions.</p>

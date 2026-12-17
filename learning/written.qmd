@@ -1,0 +1,6 @@
+---
+title: "Written communication"
+subtitle: "Structure clear, concise answers"
+---
+
+<section class="learning-card"><h2>A five-step workflow</h2><ol><li>Identify the audience and question.</li><li>Extract relevant facts.</li><li>Lead with the main point.</li><li>Support statements with evidence.</li><li>Revise for clarity, tone and precision.</li></ol></section><section class="learning-card"><h2>Public resources</h2><p><a href="https://translation.ec.europa.eu/languages-and-translation-european-commission/plain-language-making-european-commission-texts-clear_en" target="_blank" rel="noopener noreferrer">European Commission clear-language guidance</a> and <a href="https://op.europa.eu/en/publication-detail/-/publication/725b7eb0-d92e-11e5-8fea-01aa75ed71a1" target="_blank" rel="noopener noreferrer">How to write clearly</a>.</p></section><p>The synthetic written exercise is assessed manually, not automatically graded.</p>

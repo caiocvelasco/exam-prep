@@ -1,0 +1,6 @@
+---
+title: "Sources & methodology"
+subtitle: "What these materials can and cannot show"
+---
+
+<section class="learning-card"><h2>Original questions only</h2><p>All publicly distributed sample questions are synthetic learning exercises. No private study questions, official recruitment materials or restricted external question banks are included.</p></section><section class="learning-card"><h2>Educational references</h2><p>The site links to general public materials from <a href="https://ec.europa.eu/eurostat/web/european-statistics-learning-hub" target="_blank" rel="noopener noreferrer">Eurostat</a> and <a href="https://translation.ec.europa.eu/languages-and-translation-european-commission/plain-language-making-european-commission-texts-clear_en" target="_blank" rel="noopener noreferrer">European Commission translation services</a>. These are third-party references, not endorsements.</p></section><section class="learning-card"><h2>Limitations and privacy</h2><p>Difficulty is uncalibrated. There are no official passing thresholds. Every Shiny visitor receives temporary, isolated DuckDB storage, deleted when the browser session ends.</p></section>

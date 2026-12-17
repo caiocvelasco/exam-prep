@@ -1,0 +1,6 @@
+---
+title: "Reasoning skills"
+subtitle: "Reading, numbers and patterns"
+---
+
+<section class="learning-card"><h2>Verbal reasoning</h2><p>Find the exact claim and distinguish facts supported by a passage from plausible but unsupported inferences.</p></section><section class="learning-card"><h2>Numerical reasoning</h2><p>Check units, bases and denominators. An increase from 80 to 100 is (100 − 80) / 80 = 25%. Learn the difference between percentage change and percentage points with <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Percentage_point" target="_blank" rel="noopener noreferrer">Eurostat's glossary</a>.</p></section><section class="learning-card"><h2>Abstract reasoning</h2><p>Test individual attributes: rotation, position, orientation, number and alternation. Confirm a rule against the full series.</p></section><p>The examples are deliberately basic and are not calibrated to real examination difficulty.</p>

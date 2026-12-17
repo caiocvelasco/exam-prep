@@ -1,0 +1,6 @@
+---
+title: "Plan your practice"
+subtitle: "Understand the study and simulation modes"
+---
+
+<section class="learning-card"><h2>Study mode</h2><p>Use Foundations or Exam-style practice for immediate feedback. Unseen items come first, followed by previous errors and earlier answered questions.</p></section><section class="learning-card"><h2>Simulation mode</h2><p>Short timed sections show results after submission or expiry. Each objective section contains three questions in five minutes; written communication uses one manually assessed prompt.</p></section><section class="learning-card"><h2>Interpret your progress</h2><p>Attempt accuracy and unique question coverage measure different things. Unanswered objective questions count in simulated scores. Results are not official examination outcomes.</p></section><p>Visitor data are temporary and isolated per browser session.</p>

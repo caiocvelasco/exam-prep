@@ -1,0 +1,6 @@
+---
+title: "Data & statistics"
+subtitle: "Build sound reasoning from data"
+---
+
+<section class="learning-card"><h2>Data quality</h2><p>Consider completeness, validity, consistency, uniqueness and timeliness. See <a href="https://ec.europa.eu/eurostat/data/data-validation" target="_blank" rel="noopener noreferrer">Eurostat data validation</a>.</p></section><section class="learning-card"><h2>Statistical interpretation</h2><p>Distinguish means and medians, samples and populations, and correlation and causation. Explore <a href="https://ec.europa.eu/eurostat/web/european-statistics-learning-hub/statistics-for-beginners/comparing-gross-domestic-product" target="_blank" rel="noopener noreferrer">Eurostat's comparison tutorial</a>.</p></section><section class="learning-card"><h2>Metadata</h2><p>Document definitions, sources and refresh procedures. See <a href="https://ec.europa.eu/eurostat/web/metadata/reference-metadata-reporting-standards" target="_blank" rel="noopener noreferrer">Eurostat's metadata standards</a>.</p></section><p>Continue with <a href="guides.html">applied concepts</a>.</p>

@@ -29,3 +29,7 @@ flowchart TD
 ## Validation
 
 Run the independent public regression suite with `python -m unittest discover -s tests -v`. Browser acceptance testing should cover countdown stability, navigation, scoring, reset and concurrent visitor isolation.
+
+
+## Learning Centre and study coverage
+The browser embeds a seven-page read-only Learning Centre served from checked-in static files. Quarto sources are maintained separately from the Shiny runtime. Study defaults to exam-style practice and ranks unseen questions first, previous errors second and older completed questions last. The dashboard reports attempt accuracy separately from distinct-question coverage, all within each visitor's temporary database.

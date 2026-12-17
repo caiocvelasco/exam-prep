@@ -1,0 +1,6 @@
+---
+title: "Learning Centre"
+subtitle: "A simple journey from understanding to practice"
+---
+
+<p class="lead">Learn the concepts, apply them in Study, and test your pace in Simulate. This is a general-purpose, original demonstration—not an official examination programme.</p><div class="learning-grid journey-grid"><section class="learning-card journey-card"><div class="journey-stage">01 · ORIENT</div><h2><a href="orientation.html">Plan your practice</a></h2><p>Understand the demonstration and how to read your scores.</p></section><section class="learning-card journey-card"><div class="journey-stage">02 · REASON</div><h2><a href="reasoning.html">Reasoning skills</a></h2><p>Apply evidence, numerical reasoning and visual pattern rules.</p></section><section class="learning-card journey-card"><div class="journey-stage">03 · APPLY</div><h2><a href="field/index.html">Data & statistics</a></h2><p>Review fundamental data quality and analytical ideas.</p></section><section class="learning-card journey-card"><div class="journey-stage">04 · COMMUNICATE</div><h2><a href="written.html">Written communication</a></h2><p>Learn to build short, clear, well-supported responses.</p></section></div><p>Move to Study for feedback and Simulate for a short timed section. Learn more about <a href="methodology.html">source quality and limitations</a>.</p>

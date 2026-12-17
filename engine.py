@@ -286,12 +286,44 @@ class Store:
                 items=items[:cfg["count"]]
                 deadline=now+cfg["minutes"]*60
             else:
-                items=items[:20]
+                # Prioritize unseen, then prior errors, then other seen questions.
+                latest = {qid: (correct, submitted) for qid, correct, submitted in
+                          c.execute("""SELECT question_id, correct, submitted FROM attempts
+                              QUALIFY row_number() OVER (PARTITION BY question_id
+                                  ORDER BY submitted DESC, session_id DESC)=1""").fetchall()}
+                def priority(q):
+                    last = latest.get(q["id"])
+                    return (0, 0) if last is None else (1 if last[0] is False else 2, last[1])
+                items = sorted(items, key=priority)[:20]
             if not items:
                 raise ValueError("No validated questions for this selection.")
             sid=str(uuid.uuid4())
             c.execute("INSERT INTO sessions VALUES (?,?,?,?,?,?,?,?)",[sid,mode,section,now,deadline,None,"active",json.dumps(items)])
         return sid
+
+    def study_question_counts(self, mode, section):
+        if mode not in ("learn", "practice") or section not in (*SECTIONS, "all"):
+            raise ValueError("Invalid study selection.")
+        purpose = "foundational" if mode == "learn" else "exam-style"
+        with LOCK, duckdb.connect(str(self.path)) as c:
+            row = c.execute("""SELECT count(*),
+                    count(*) FILTER (WHERE a.question_id IS NULL)
+                FROM questions q LEFT JOIN
+                    (SELECT DISTINCT question_id FROM attempts) a ON a.question_id=q.id
+                WHERE json_extract_string(q.payload,'$.purpose')=?
+                  AND (?='all' OR json_extract_string(q.payload,'$.section')=?)""",
+                [purpose, section, section]).fetchone()
+        return {"available": row[0], "unseen": row[1]}
+
+    def study_coverage(self):
+        with LOCK, duckdb.connect(str(self.path)) as c:
+            return c.execute("""SELECT json_extract_string(q.payload,'$.section'),
+                count(*), count(DISTINCT a.question_id)
+                FROM questions q LEFT JOIN
+                    (SELECT DISTINCT a.question_id FROM attempts a
+                     JOIN sessions s ON a.session_id=s.id
+                     WHERE s.mode IN ('learn','practice')) a ON a.question_id=q.id
+                GROUP BY 1 ORDER BY 1""").fetchall()
 
     def simulation_question_counts(self, section):
         with LOCK, duckdb.connect(str(self.path)) as c:

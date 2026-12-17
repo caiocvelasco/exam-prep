@@ -1,0 +1,24 @@
+project:
+  type: website
+  output-dir: _site
+  render: [index.qmd, orientation.qmd, reasoning.qmd, field/index.qmd, field/guides.qmd, written.qmd, methodology.qmd]
+website:
+  title: "ExamPrep Learning Centre"
+  search: false
+  sidebar:
+    title: "Learning Centre"
+    contents:
+      - index.qmd
+      - orientation.qmd
+      - reasoning.qmd
+      - field/index.qmd
+      - field/guides.qmd
+      - written.qmd
+      - methodology.qmd
+format:
+  html:
+    theme: cosmo
+    css: learning.css
+    page-layout: article
+execute:
+  enabled: false
